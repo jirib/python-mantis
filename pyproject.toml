@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "python-mantis"
-version = "{{VERSION_PLACEHOLDER}}"
+version = "0.1.1.dev1"
 description="A python interface to manage everything about Mantis Bug Tracker"
 readme = "README.md"
 authors = [
