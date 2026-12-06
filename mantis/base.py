@@ -335,12 +335,10 @@ class ObjectManagerBase(Generic[TObjBaseClass]):
         """
         obj = None
 
-        fake_obj = self._obj_cls(self, {'id': id_})
-        if fake_obj in self._managed_obj_lst:
-            obj = self._managed_obj_lst.pop(fake_obj)
-            self._managed_obj_lst.add(obj)
-
-        return obj
+        for item in self._managed_obj_lst:
+            if getattr(item, 'id', None) == id_:
+                return item
+        return None
 
 
 TObjManagerClass = TypeVar('TObjManagerClass', bound=ObjectManagerBase)
