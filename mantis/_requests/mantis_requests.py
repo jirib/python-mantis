@@ -262,7 +262,12 @@ class MantisRequests:
                 response.status_code >= const.HTTP_MIN_SUCCESS_STATUS_CODE
             and response.status_code <= const.HTTP_MAX_SUCCESS_STATUS_CODE
         ):
-            return response.json()
+            if response.text and response.text.strip():
+                try:
+                    return response.json()
+                except Exception:
+                    return response.text
+            return {}
 
         # TODO: Validate redirections, etc.
         return response
