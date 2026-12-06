@@ -26,6 +26,7 @@ class MantisBT:
         filters (FilterManager): Manager for filter-related operations.
         notes (NoteManager): Manager for note-related operations.
         users (UserManager): Manager for user-related operations.
+        attachments (AttachmentManager): Manager for attachment-related operations.
 
     Methods:
         __init__(url, user_api_token, timeout=None, mantis_api_version='v1'):
@@ -73,6 +74,7 @@ class MantisBT:
         self.filters = self.objects.FilterManager(self._requests)
         self.notes = self.objects.NoteManager(self._requests)
         self.users = self.objects.UserManager(self._requests)
+        self.attachments = self.objects.AttachmentManager(self._requests)
 
     def _get_objects_cls(self):
         """Get the objects module for the current API version.

@@ -2,24 +2,28 @@
     - attachment.py
     - note.py
 """
+from __future__ import annotations
+
+from typing import Any, List, Union
+
 from mantis.base import ObjectBase, ObjectManagerBase
 from mantis.mixins import (
     ManagerBaseMixins,
     GetByCriteriaMixins
 )
 from .note import NoteManager
-from typing import Any
 
 
 class IssueObj(ObjectBase):
     _repr_attrs = ['id', 'summary']
 
     def get_notes(self):
+        """Retrieve notes (comments) for this issue."""
         return self.manager._child_manager_obj.get_by_crit({'id': self.id}, self)
-    # TODO: Add method to update issue status
-    # TODO: Add method to add/update tags
-    # TODO: Add method to monitor/unmonitor issue
-    # TODO: Add method to assign issue to user
+
+    def get_attachments(self):
+        """Retrieve file attachments for this issue (including decoded file contents)."""
+        return self.manager.attachment_manager.get_issue_attachments(self.id, self)
 
 
 class IssueManager(
@@ -30,33 +34,31 @@ class IssueManager(
     _id_attr = 'id'
     _key_response = ('issues', )
 
-    # TODO: Review mandatory, optional and readonly attributes
     _mandatory_attr = (
-        'id', 'summary', 'description', 'project', 'steps_to_reproduce')
-    _optional_attr = ('category', 'reporter', 'handler', 'status', 'resolution',
-                      'view_state', 'priority', 'severity', 'reproducibility',
-                      'platform', 'sticky', 'created_at', 'updated_at',
-                      'custom_fields', 'history')
+        'id', 'summary', 'project')
+    _optional_attr = (
+        'description', 'steps_to_reproduce', 'additional_information',
+        'category', 'reporter', 'handler', 'status', 'resolution',
+        'view_state', 'priority', 'severity', 'reproducibility',
+        'platform', 'os', 'os_build', 'version', 'target_version',
+        'fixed_in_version', 'sticky', 'created_at', 'updated_at',
+        'custom_fields', 'history', 'tags', 'attachments', 'notes',
+        'relationships', 'due_date', 'eta', 'projection'
+    )
 
-    _readonly_attr = tuple()
+    _readonly_attr = ('id', 'created_at', 'updated_at')
 
     _obj_cls = IssueObj
     _parent_id_attr = 'id'
 
     _child_manager_cls = NoteManager
 
-    _fixed_criteria = {
-        'select': ('id,summary,description,project,steps_to_reproduce,category,'
-                   'reporter,handler,status,resolution,view_state,priority,'
-                   'severity,reproducibility,platform,sticky,created_at,'
-                   'updated_at,custom_fields,history')
-    }
+    _fixed_criteria = None
 
-    # TODO: Add function to get issues by project ID/name
-    # TODO: Add function to get issues assigned to current user
-    # TODO: Add function to get monitored issues (by current user)
-    # TODO: Add function to get issues by status (open, closed, resolved etc)
-    # TODO: Add function to get issues by priority level
-    # TODO: Add function to get issues by severity level
-    # TODO: Add function to get issues by category
-    # TODO: Add function to get issues created within date range
+    @property
+    def attachment_manager(self):
+        """Get or initialize the attachment manager."""
+        if not hasattr(self, '_attachment_manager_obj'):
+            from .attachment import AttachmentManager
+            self._attachment_manager_obj = AttachmentManager(self.request, self)
+        return self._attachment_manager_obj

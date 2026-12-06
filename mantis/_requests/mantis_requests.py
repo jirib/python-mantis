@@ -114,7 +114,10 @@ class MantisRequests:
             'Connection': const.REST.HEADER_CONNECTION_KEEP_ALIVE.value
         }
         if self.auth:
-            headers['Authorization'] = self.auth
+            if not self.auth.startswith('Bearer ') and not self.auth.startswith('Basic '):
+                headers['Authorization'] = f'Bearer {self.auth}'
+            else:
+                headers['Authorization'] = self.auth
 
         return headers
 
@@ -312,7 +315,40 @@ class MantisRequests:
             extra_headers.update({
                 'Content-Type': const.REST.HEADER_CONTENT_TYPE_JSON
             })
+            if isinstance(data, (dict, list)):
+                data = self._prepare_data(data)
 
         return self.http_request(const.HTTP_METHOD_POST,
                                  sufix_path, params=params, data=data,
                                  extra_headers=extra_headers, **kwargs)
+
+    def http_patch(
+            self,
+            sufix_path: str,
+            params: Union[dict, None] = None,
+            data: Union[dict, None] = None,
+            **kwargs
+    ):
+        """Makes an HTTP PATCH request."""
+        extra_headers = kwargs.get('extra_headers', None)
+        if data:
+            extra_headers = extra_headers or {}
+            extra_headers.update({
+                'Content-Type': const.REST.HEADER_CONTENT_TYPE_JSON
+            })
+            if isinstance(data, (dict, list)):
+                data = self._prepare_data(data)
+
+        return self.http_request(const.HTTP_METHOD_PATCH,
+                                 sufix_path, params=params, data=data,
+                                 extra_headers=extra_headers, **kwargs)
+
+    def http_delete(
+            self,
+            sufix_path: str,
+            params: Union[dict, None] = None,
+            **kwargs
+    ):
+        """Makes an HTTP DELETE request."""
+        return self.http_request(const.HTTP_METHOD_DELETE,
+                                 sufix_path, params=params, **kwargs)

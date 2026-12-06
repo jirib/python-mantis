@@ -63,6 +63,10 @@ class ObjectBase:
         for attr_name in self._get_all_attrs_definition():
             self.__setitem__(attr_name, attrs.get(attr_name, None), True)
 
+        for key, value in attrs.items():
+            if key not in self.__dict__:
+                self.__setitem__(key, value, True)
+
     def __getitem__(self, item):
         """Get the value of a attribute."""
         return self.__dict__[item]
@@ -94,17 +98,17 @@ class ObjectBase:
     @property
     def mandatory_attrs(self):
         """List of mandatory attributes. (obteined from manager object)"""
-        return self.manager._mandatory_attr
+        return self.manager._mandatory_attr if self.manager else tuple()
 
     @property
     def optional_attrs(self):
         """List of optional attributes. (obteined from manager object)"""
-        return self.manager._optional_attr
+        return self.manager._optional_attr if self.manager else tuple()
 
     @property
     def readonly_attr(self):
         """List of read only attributes. (obteined from manager object)"""
-        return self.manager._readonly_attr
+        return self.manager._readonly_attr if self.manager else tuple()
 
     def __contains__(self, item: Any) -> bool:
         """Check if a attribute is in the object."""
