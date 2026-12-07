@@ -31,13 +31,20 @@ class MantisHTTPError(MantisGenericError):
         _original_exception: Exception = None
     ):
         self.response = response
-        print(dir(_original_exception))
         self._request_cls = mantis_request_cls
         self._original_exception = _original_exception
 
         super().__init__(self.get_message())
 
     def get_message(self) -> str:
+        if hasattr(self.response, 'status_code'):
+            if self.response.status_code == 401:
+                return 'Authentication failed (HTTP 401): Valid MantisBT API token required.'
+            if self.response.status_code == 403:
+                return 'Permission denied (HTTP 403): You do not have permission to access this resource on MantisBT.'
+            if self.response.status_code == 404:
+                return f"Resource not found (HTTP 404): {getattr(self.response, 'url', '')}"
+            return f'HTTP {self.response.status_code} Error: {self._original_exception}'
         return f'{self._original_exception}'
 
 
